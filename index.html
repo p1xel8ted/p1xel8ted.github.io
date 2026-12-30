@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="Find ultrawide and super ultrawide fixes for PC games by p1xel8ted. Browse screenshots, features and releases." />
+    <title>The Ultra-Wide Collection by p1xel8ted</title>
+    <link rel="canonical" href="https://p1xel8ted.github.io/" />
+    <base href="/UltrawideFixes/" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="preload" as="script" href="library.js" />
+    <script defer src="games.js"></script>
+    <script type="module">
+      // Read the current project layout without navigating to its legacy URL.
+      try {
+        const response = await fetch("index.html");
+        if (!response.ok) throw new Error("Collection HTTP " + response.status);
+        const page = new DOMParser().parseFromString(await response.text(), "text/html");
+        if (!page.getElementById("cards") || typeof games === "undefined") {
+          throw new Error("The collection is unavailable");
+        }
+        // Keep page navigation at the root while images resolve against the project.
+        for (const link of page.querySelectorAll('a[href^="#"], a[href="./index.html"]')) {
+          link.setAttribute("href", "/" + link.hash);
+        }
+        document.body.replaceWith(document.adoptNode(page.body));
+        const library = document.createElement("script");
+        library.src = "library.js";
+        document.body.append(library);
+      } catch (error) {
+        console.error(error);
+        document.querySelector("h1").textContent = "The collection couldn't load";
+      }
+    </script>
+  </head>
+  <body>
+    <main class="wrap">
+      <h1>The Ultra-Wide Collection</h1>
+      <p><a href="https://github.com/p1xel8ted/UltrawideFixes#readme">Browse all games on GitHub</a></p>
+    </main>
+  </body>
+</html>
