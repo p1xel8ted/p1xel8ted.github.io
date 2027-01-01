@@ -51,7 +51,7 @@ function filter() {
     tiles.hidden = !shown;
   }
   for (const section of document.querySelectorAll("main section")) {
-    const size = section.querySelectorAll("li:not([hidden])").length;
+    const size = section.querySelectorAll("li[data-id]:not([hidden])").length;
     section.hidden = !size;
     section.querySelector("h2 span").textContent = size;
   }

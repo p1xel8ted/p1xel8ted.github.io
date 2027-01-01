@@ -32,7 +32,7 @@ class HubTests(unittest.TestCase):
         self.assertIn('href="/#game/Game"', hub)
         self.assertIn('href="/mods/?mod=game%2F1"', hub)
         self.assertEqual(hub.count("data-requirements="), 1)
-        self.assertIn('data-title="Nexus requirements" data-domain="game"', hub)
+        self.assertIn('data-title="Nexus requirements"', hub)
         self.assertIn("Only for F1", hub)
         self.assertNotIn("data-requirements=", index)
         self.assertNotIn('<img src="bad">', hub)

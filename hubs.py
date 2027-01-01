@@ -55,10 +55,9 @@ def row(key, project, pages, summaries, group, title, directory):
         details += f' <a href="{escape(nexus["url"].removeprefix(SITE))}">Nexus listing</a>'
     text = f'<p>{escape(summary)}</p>' if summary and not directory else ""
     if not directory and nexus and nexus.get("requirements"):
-        domain = next(k for k in project["pages"] if k.startswith("mod:")).split("/")[0][4:]
         payload = escape(json.dumps(nexus["requirements"], ensure_ascii=False, separators=(",", ":")))
         label = "Nexus requirements" if kind == "fix" else "Requirements"
-        text += (f'<details hidden data-title="{label}" data-domain="{escape(domain)}" '
+        text += (f'<details hidden data-title="{label}" '
                  f'data-requirements="{payload}"></details>')
     return (f'<li data-kind="{kind}" data-search="{search}" data-id="{escape(key)}">'
             f'<div>{link}{text}</div><small>{details}</small></li>')
@@ -98,7 +97,7 @@ def render(registry, mods):
             title=escape(title), subtitle=subtitle, path=path, art=art,
             back='<a class="backlink" href="/games/">← All games</a>',
             content="".join(sections), mode="hub",
-            checklist='<script defer src="/UltrawideFixes/checklist.js"></script>')
+            checklist='<script defer src="/UltrawideFixes/checklist.js?requirements=list"></script>')
     total = len(groups) - int("tools" in groups)
     files["games/index.html"] = template.substitute(
         title="All games", subtitle=f'{total} games · {len(results)} projects', path="games/",
