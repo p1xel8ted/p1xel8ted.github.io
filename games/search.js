@@ -5,11 +5,10 @@ const reset = form.querySelector("button");
 const tiles = document.querySelector("#tiles");
 const results = document.querySelector("#results");
 const globalLink = document.querySelector("#global");
-const statusLine = document.querySelector('[role="status"]');
+const statusLine = document.querySelector('.feedback [role="status"]');
 const params = new URLSearchParams(location.search);
 input.value = params.get("q") || "";
-kind.value = params.get("kind") || "";
-if (kind.selectedIndex < 0) kind.selectedIndex = 0;
+if (tiles) kind.add(new Option("Requests","request"));
 if (!tiles) {
   input.placeholder = "Filter this page";
   input.setAttribute("aria-label", input.placeholder);
@@ -21,13 +20,78 @@ const rows = [...document.querySelectorAll("[data-search]")].map(element => ({
 }));
 const cards = [...document.querySelectorAll(".tile")];
 
+const filters = [...form.querySelectorAll("select")];
+const statuses = {listed:"Listed", deprecated:"Deprecated", retired:"Retired", external:"External download"};
+for (const control of filters) {
+  if (control !== kind) {
+    const values = new Set(rows.map(row => row.element.dataset[control.name]).filter(Boolean));
+    for (const value of [...values].sort()) {
+      control.add(new Option(control.name === "status" ? statuses[value] : value,value));
+    }
+    control.hidden = !tiles && values.size < 2 && !params.has(control.name);
+  }
+  control.value = params.get(control.name) || "";
+  if (control.selectedIndex < 0) control.selectedIndex = 0;
+}
+
+let requested = false;
+async function includeRequests() {
+  requested = true;
+  const sources = await Promise.allSettled([
+    "/UltrawideFixes/requests.json",
+    "https://ultrawide-requests.ultrawide-requests.workers.dev/requests"
+  ].map(async url => {
+    const response = await fetch(url,{signal:AbortSignal.timeout(8000)});
+    if (!response.ok) throw new Error();
+    const data = await response.json();
+    return Array.isArray(data) ? data : data.requests;
+  }));
+  const seen = new Set();
+  for (const source of sources.reverse()) {
+    if (!Array.isArray(source.value)) continue;
+    for (const item of source.value) {
+      if (!item?.name || seen.has(normalize(item.name))) continue;
+      seen.add(normalize(item.name));
+      const element = document.createElement("li");
+      element.dataset.kind = "request";
+      const link = document.createElement("a");
+      link.className = "project";
+      link.href = "/#requests/" + encodeURIComponent(item.name);
+      link.textContent = item.name;
+      link.translate = false;
+      const meta = document.createElement("small");
+      meta.textContent = item.status || "Requests";
+      element.append(link,meta);
+      results.append(element);
+      rows.push({element,text:normalize(item.name)});
+    }
+  }
+  if (sources.some(s => s.status === "rejected")) {
+    const warning = document.createElement("p");
+    warning.id = "requestWarning";
+    warning.textContent = "The request list is unavailable.";
+    statusLine.after(warning);
+  }
+  filter();
+}
+
 function filter() {
   const query = input.value.trim();
   const terms = query.split(/\s+/).map(normalize).filter(Boolean);
-  const active = Boolean(query || kind.value);
+  if (tiles) for (const c of filters) {
+    if (c === kind) continue;
+    c.hidden = kind.value === "request";
+    if (c.hidden) c.value = "";
+  }
+  const selected = filters.filter(c => c.value);
+  const active = Boolean(query || selected.length);
+  const showRequests = tiles && active && selected.every(c => c === kind && c.value === "request");
+  if (showRequests && !requested) includeRequests();
+  const warning = document.getElementById("requestWarning");
+  if (warning) warning.hidden = !showRequests;
   const search = new URLSearchParams();
   if (query) search.set("q", query);
-  if (kind.value) search.set("kind", kind.value);
+  for (const control of selected) search.set(control.name,control.value);
   const suffix = active ? "?" + search : "";
   if (location.search !== suffix) history.replaceState(null, "", location.pathname + suffix);
   reset.hidden = !active;
@@ -35,7 +99,7 @@ function filter() {
   globalLink.href = "/games/" + suffix;
   let count = 0;
   for (const {element, text} of rows) {
-    const matches = (!kind.value || element.dataset.kind === kind.value) &&
+    const matches = selected.every(c => element.dataset[c.name] === c.value) &&
       (!query || (terms.length && terms.every(term => text.includes(term) || normalize(element.textContent).includes(term))));
     element.hidden = !matches;
     if (matches) count++;
@@ -45,7 +109,7 @@ function filter() {
     let shown = 0;
     for (const card of cards) {
       const title = normalize(card.querySelector("strong").textContent) + card.dataset.app.toLowerCase();
-      card.hidden = active && (kind.value || !terms.length || !terms.every(t => title.includes(t)));
+      card.hidden = active && (selected.length || !terms.length || !terms.every(t => title.includes(t)));
       if (!card.hidden) shown++;
     }
     tiles.hidden = !shown;
@@ -55,14 +119,22 @@ function filter() {
     section.hidden = !size;
     section.querySelector("h2 span").textContent = size;
   }
-  statusLine.textContent = !active ? "" : count ? count + (count === 1 ? " project" : " projects") :
-    "No matching projects. Try another name or clear the filters.";
+  statusLine.replaceChildren();
+  if (active && count) {
+    const label = document.createElement("span");
+    label.textContent = kind.value === "request" ? "Requests" : "Search results";
+    statusLine.append(label, " · " + count);
+  } else if (active) {
+    statusLine.textContent = kind.value === "request" ? "No matching requests." :
+      "No matching projects. Try another name or clear the filters.";
+  }
 }
 form.addEventListener("input", filter);
 form.addEventListener("submit", event => { event.preventDefault(); filter(); });
 form.addEventListener("reset", event => {
   event.preventDefault();
-  input.value = kind.value = "";
+  input.value = "";
+  for (const control of filters) control.value = "";
   filter();
   input.focus();
 });

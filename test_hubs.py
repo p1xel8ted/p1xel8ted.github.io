@@ -23,6 +23,8 @@ class HubTests(unittest.TestCase):
         }
         files = render(registry, [dict(domain="game", id=2, summary='<img src="bad">')])
         index = files["games/index.html"]
+        self.assertIn('data-status="listed"', index)
+        self.assertIn('name="loader"', index)
         self.assertEqual(index.count("data-id="), 3)
         self.assertIn('href="/games/123/"', index)
         self.assertIn("https://github.com/owner/Pack/issues/new?title=", files["games/tools/index.html"])

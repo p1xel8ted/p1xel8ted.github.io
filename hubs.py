@@ -66,7 +66,9 @@ def row(key, project, pages, summaries, group, title, directory):
         label = "Nexus requirements" if kind == "fix" else "Requirements"
         text += (f'<details hidden data-title="{label}" '
                  f'data-requirements="{payload}"></details>')
-    return (f'<li data-kind="{kind}" data-search="{search}" data-id="{escape(key)}">'
+    facets = " ".join(f'data-{field}="{escape(project.get(field) or "")}"'
+                      for field in ("engine", "loader", "status"))
+    return (f'<li {facets} data-kind="{kind}" data-search="{search}" data-id="{escape(key)}">'
             f'<div>{link}{text}</div><small>{details}</small></li>')
 
 

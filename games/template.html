@@ -10,10 +10,10 @@
   <meta name="description" content="$title — $subtitle by p1xel8ted">
   <link rel="canonical" href="https://www.p1xel8ted.dev/$path">
   <link rel="stylesheet" href="/UltrawideFixes/styles.css">
-  <link rel="stylesheet" href="/games/games.css?requirements=list">
+  <link rel="stylesheet" href="/games/games.css?discovery=2">
   <script defer src="/UltrawideFixes/games.js"></script>
   <script defer src="/UltrawideFixes/preferences.js"></script>
-  <script defer src="/games/search.js?requirements=list"></script>
+  <script defer src="/games/search.js?discovery=2"></script>
   $checklist
 </head>
 <body class="$mode">
@@ -56,6 +56,9 @@
           <option value="mod">Game mods</option>
           <option value="tool">Tools</option>
         </select>
+        <select name="engine" aria-label="All engines"><option value="">All engines</option></select>
+        <select name="loader" aria-label="Mod loader"><option value="">All loaders</option></select>
+        <select name="status" aria-label="Project status"><option value="">All statuses</option></select>
         <button type="reset" hidden>Clear</button>
       </form>
       <div class="feedback">
