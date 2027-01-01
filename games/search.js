@@ -36,7 +36,7 @@ function filter() {
   let count = 0;
   for (const {element, text} of rows) {
     const matches = (!kind.value || element.dataset.kind === kind.value) &&
-      (!query || (terms.length && terms.every(term => text.includes(term))));
+      (!query || (terms.length && terms.every(term => text.includes(term) || normalize(element.textContent).includes(term))));
     element.hidden = !matches;
     if (matches) count++;
   }
@@ -72,6 +72,7 @@ document.addEventListener("keydown", event => {
     input.focus();
   }
 });
+document.addEventListener("site-language", filter);
 window.addEventListener("pageshow", filter);
 filter();
 
