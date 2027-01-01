@@ -77,6 +77,12 @@ console.log(pages)</code></pre>
       <p>Check <code>schemaVersion</code> before parsing. The current format is version 1. A missing or null value means the information is unavailable or inapplicable. Page <code>updated</code> times record publication activity, not compatibility tests.</p>
     </section>
     <section>
+      <h2>Player compatibility reports</h2>
+      <pre><code><span>GET</span> <a href="https://ultrawide-requests.ultrawide-requests.workers.dev/compatibility">https://ultrawide-requests.ultrawide-requests.workers.dev/<wbr>compatibility</a></code></pre>
+      <p>Look up a registry page ID in <code>pages</code>. Each entry includes the current mod version, latest observed Steam build and counts for <code>working</code>, <code>partial</code> and <code>broken</code>. A blank build means no build data is available. Zero reports mean compatibility is unknown.</p>
+      <p>Reports for earlier versions or builds, player identities and notes are excluded. Fetch once for all listings and cache for at least a minute.</p>
+    </section>
+    <section>
       <h2>Other public datasets</h2>
       <dl>
         <dt><a href="/UltrawideFixes/mods.json">Nexus listings</a></dt><dd>Summaries, requirements and statistics for the mod catalogue, including fixes.</dd>

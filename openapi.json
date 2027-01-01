@@ -124,6 +124,79 @@
           }
         }
       }
+    },
+    "/compatibility": {
+      "get": {
+        "servers": [
+          {
+            "url": "https://ultrawide-requests.ultrawide-requests.workers.dev"
+          }
+        ],
+        "summary": "Current player compatibility totals by registry page ID",
+        "description": "Counts cover the listed version and latest observed build only. Zero reports mean unknown compatibility. An empty build indicates unavailable build data.",
+        "responses": {
+          "200": {
+            "description": "Public aggregate report counts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "schemaVersion",
+                    "pages"
+                  ],
+                  "properties": {
+                    "schemaVersion": {
+                      "const": 1
+                    },
+                    "pages": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": [
+                          "version",
+                          "build",
+                          "totals"
+                        ],
+                        "properties": {
+                          "version": {
+                            "type": "string"
+                          },
+                          "build": {
+                            "type": "string"
+                          },
+                          "totals": {
+                            "type": "object",
+                            "required": [
+                              "working",
+                              "partial",
+                              "broken"
+                            ],
+                            "properties": {
+                              "working": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "partial": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "broken": {
+                                "type": "integer",
+                                "minimum": 0
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
