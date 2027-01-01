@@ -25,7 +25,7 @@ class HubTests(unittest.TestCase):
         index = files["games/index.html"]
         self.assertEqual(index.count("data-id="), 3)
         self.assertIn('href="/games/123/"', index)
-        self.assertIn("https://github.com/owner/Pack", files["games/tools/index.html"])
+        self.assertIn("https://github.com/owner/Pack/issues/new?title=", files["games/tools/index.html"])
         hub = files["games/123/index.html"]
         self.assertEqual(hub.count("data-id="), 2)
         self.assertIn("A &amp; B", hub)

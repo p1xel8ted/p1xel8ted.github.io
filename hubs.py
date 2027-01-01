@@ -5,6 +5,7 @@ from pathlib import Path
 import json
 import re
 from string import Template
+from urllib.parse import urlencode
 
 SITE = "https://www.p1xel8ted.dev"
 KINDS = {"fix": "Ultrawide fixes", "mod": "Game mods", "tool": "Tools"}
@@ -51,6 +52,12 @@ def row(key, project, pages, summaries, group, title, directory):
     if directory:
         link = f'<a class="parent" href="/games/{group}/">{escape(title)}</a>' + link
     details = escape(" · ".join(filter(None, meta)))
+    if not sources and not directory:
+        query = urlencode({"title": f"[{name}] ", "body": (
+            f"Tool: {name}\nInstalled version: \nPlatform: \n\n"
+            "### What happened?\n\n### Steps to reproduce\n\n"
+            "<!-- Remove personal details from logs and screenshots before posting. -->")})
+        details += f'<a href="{escape(destination + "/issues/new?" + query)}">Report an issue on GitHub</a>'
     if kind == "fix" and nexus:
         details += f' <a href="{escape(nexus["url"].removeprefix(SITE))}">Nexus listing</a>'
     text = f'<p>{escape(summary)}</p>' if summary and not directory else ""
