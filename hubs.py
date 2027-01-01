@@ -139,6 +139,30 @@ def render(registry, mods):
             back='<a class="backlink" href="/games/">← All games</a>',
             content="".join(sections), mode="hub",
             checklist='<script defer src="/UltrawideFixes/checklist.js?requirements=list"></script>')
+    utilities, extensions = [], []
+    tool_summary = {
+        "tool:BepInExPackager": "Create BepInEx packages for Steam games.",
+        "tool:SpecialKLocalUpdater": "Update local installations of Special K.",
+    }
+    for group, items in groups.items():
+        for key, project in items:
+            if project["kind"] != "tool":
+                continue
+            section = extensions if project.get("loader") == "Vortex" else utilities
+            section.append(row(key, project, pages, {**summaries, **tool_summary},
+                               group, names[group], dependants, False))
+    parts = []
+    for heading, entries in [("Standalone tools", utilities), ("Vortex extensions", extensions)]:
+        if entries:
+            parts.append(f'<section><h2>{heading} <span>{len(entries)}</span></h2>'
+                         f'<ul>{"".join(entries)}</ul></section>')
+    files["tools/index.html"] = template.substitute(
+        title="Modding Tools", subtitle=f"{len(utilities)+len(extensions)} tools", path="tools/",
+        art="", back='<a class="backlink" href="/games/">← All games</a>',
+        content="".join(parts), mode="tools",
+        checklist='<script defer src="/UltrawideFixes/checklist.js?requirements=list"></script>'
+    ).replace('aria-current="page" href="/games/"','href="/games/"').replace(
+        '<a href="/tools/">Tools</a>', '<a aria-current="page" href="/tools/">Tools</a>')
     total = len(groups) - int("tools" in groups)
     files["games/index.html"] = template.substitute(
         title="All games", subtitle=f'{total} games · {len(results)} projects', path="games/",

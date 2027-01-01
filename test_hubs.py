@@ -29,6 +29,9 @@ class HubTests(unittest.TestCase):
         self.assertIn('href="/games/123/"', index)
         self.assertIn("https://github.com/owner/Pack/issues/new?title=", files["games/tools/index.html"])
         hub = files["games/123/index.html"]
+        tools = files["tools/index.html"]
+        self.assertIn('href="https://github.com/owner/Pack"', tools)
+        self.assertNotIn("mod:game/2", tools)
         self.assertEqual(hub.count("data-id="), 2)
         self.assertIn("A &amp; B", hub)
         self.assertIn('href="/#game/Game"', hub)

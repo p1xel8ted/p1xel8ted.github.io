@@ -8,6 +8,7 @@ const globalLink = document.querySelector("#global");
 const statusLine = document.querySelector('.feedback [role="status"]');
 const params = new URLSearchParams(location.search);
 input.value = params.get("q") || "";
+if (document.body.classList.contains("tools")) kind.hidden = true;
 if (tiles) kind.add(new Option("Requests","request"));
 if (!tiles) {
   input.placeholder = "Filter this page";
@@ -30,7 +31,7 @@ for (const control of filters) {
     }
     control.hidden = !tiles && values.size < 2 && !params.has(control.name);
   }
-  control.value = params.get(control.name) || "";
+  control.value = control.hidden ? "" : params.get(control.name) || "";
   if (control.selectedIndex < 0) control.selectedIndex = 0;
 }
 
