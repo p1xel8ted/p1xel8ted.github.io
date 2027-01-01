@@ -1,0 +1,129 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "p1xel8ted public catalogue",
+    "version": "1.0.0",
+    "description": "Read-only snapshots. Fetch once and look up identifiers locally."
+  },
+  "servers": [
+    {
+      "url": "https://www.p1xel8ted.dev"
+    }
+  ],
+  "paths": {
+    "/project-registry.json": {
+      "get": {
+        "summary": "List all projects and distribution pages",
+        "responses": {
+          "200": {
+            "description": "List all projects and distribution pages",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./project-registry.schema.json"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/project-registry.schema.json": {
+      "get": {
+        "summary": "Read the registry JSON Schema",
+        "responses": {
+          "200": {
+            "description": "Read the registry JSON Schema",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/UltrawideFixes/mods.json": {
+      "get": {
+        "summary": "List Nexus listings, including those linked to fixes",
+        "responses": {
+          "200": {
+            "description": "List Nexus listings, including those linked to fixes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/UltrawideFixes/follow-pages.json": {
+      "get": {
+        "summary": "List public page names and update times",
+        "responses": {
+          "200": {
+            "description": "List public page names and update times",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "page",
+                      "name",
+                      "updated"
+                    ],
+                    "properties": {
+                      "page": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "updated": {
+                        "type": "string"
+                      },
+                      "game": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/UltrawideFixes/requests.json": {
+      "get": {
+        "summary": "List public game requests",
+        "responses": {
+          "200": {
+            "description": "List public game requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

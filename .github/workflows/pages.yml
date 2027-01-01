@@ -1,0 +1,51 @@
+name: Publish site and registry
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '41 * * * *'
+
+permissions: {}
+concurrency:
+  group: homepage
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      ready: ${{ steps.build.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          ref: main
+      - run: python3 -m pip install 'jsonschema[format-nongpl]==4.25.1'
+      - id: build
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          args=()
+          if [[ "$EVENT" == schedule ]]; then args+=(--if-changed); fi
+          python3 build.py "${args[@]}"
+          if [[ -s _site/project-registry.json ]]; then echo "ready=true" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.build.outputs.ready == 'true'
+        with:
+          path: _site
+  deploy:
+    needs: build
+    if: needs.build.outputs.ready == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deploy

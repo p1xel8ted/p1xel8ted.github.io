@@ -1,0 +1,22 @@
+# p1xel8ted
+
+> PC game mods, ultrawide fixes and modding tools by p1xel8ted. Start with the public project registry for machine-readable data.
+
+## Catalogue
+
+- [Project registry](https://www.p1xel8ted.dev/project-registry.json): Projects by ID and distribution pages by page ID.
+- [API guide](https://www.p1xel8ted.dev/api/): Identifiers, dependencies, versions and examples.
+- [JSON Schema](https://www.p1xel8ted.dev/project-registry.schema.json): Registry format, version 1.
+- [OpenAPI](https://www.p1xel8ted.dev/openapi.json): Public read-only endpoints.
+
+## Browsing
+
+- [The Ultra-Wide Collection](https://www.p1xel8ted.dev/): Game fixes and GitHub releases.
+- [Game Mods](https://www.p1xel8ted.dev/mods/): Nexus mods and tools.
+- [GitHub](https://github.com/p1xel8ted): Public source repositories.
+
+## Optional
+
+- [Nexus listings](https://www.p1xel8ted.dev/UltrawideFixes/mods.json): Includes mods already represented by ultrawide fixes.
+- [Page updates](https://www.p1xel8ted.dev/UltrawideFixes/follow-pages.json): Public titles and update times.
+- [Game requests](https://www.p1xel8ted.dev/UltrawideFixes/requests.json): Public requests.

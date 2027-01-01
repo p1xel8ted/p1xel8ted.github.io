@@ -1,0 +1,286 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.p1xel8ted.dev/project-registry.schema.json",
+  "title": "p1xel8ted project registry",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "projects",
+    "pages"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "projects": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/project"
+      }
+    },
+    "pages": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/releasePage"
+          },
+          {
+            "$ref": "#/$defs/nexusPage"
+          }
+        ]
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "project": {
+      "type": "object",
+      "required": [
+        "kind",
+        "name",
+        "repository",
+        "status",
+        "pages"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "fix",
+            "mod",
+            "tool"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "game": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "steam": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "engine": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "loader": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "repository": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "GitHub owner/repository, when known."
+        },
+        "status": {
+          "enum": [
+            "listed",
+            "external",
+            "retired",
+            "deprecated"
+          ]
+        },
+        "pages": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true,
+          "description": "Keys in the pages map. Standalone tools may have none."
+        }
+      },
+      "additionalProperties": false
+    },
+    "releasePage": {
+      "type": "object",
+      "required": [
+        "project",
+        "name",
+        "updated",
+        "url",
+        "description",
+        "tag",
+        "release",
+        "packages"
+      ],
+      "properties": {
+        "project": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "updated": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tag": {
+          "type": "string"
+        },
+        "release": {
+          "type": "string",
+          "format": "uri"
+        },
+        "packages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/package"
+          }
+        },
+        "external": {
+          "type": "string",
+          "format": "uri"
+        },
+        "downloadPage": {
+          "type": "string",
+          "description": "Another page that supplies the download. It can belong to another project."
+        }
+      },
+      "additionalProperties": false
+    },
+    "package": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "nexusPage": {
+      "type": "object",
+      "required": [
+        "project",
+        "name",
+        "updated",
+        "url",
+        "description",
+        "game",
+        "nexus",
+        "uid",
+        "version",
+        "listed",
+        "requirements"
+      ],
+      "properties": {
+        "project": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "updated": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "game": {
+          "type": "string"
+        },
+        "nexus": {
+          "type": "string",
+          "format": "uri"
+        },
+        "uid": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "listed": {
+          "type": "boolean",
+          "description": "Visible in the Game Mods catalogue."
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/requirement"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "requirement": {
+      "type": "object",
+      "required": [
+        "name",
+        "notes"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "page": {
+          "type": "string"
+        },
+        "project": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}
