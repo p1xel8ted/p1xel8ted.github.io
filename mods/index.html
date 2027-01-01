@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="Browse p1xel8ted’s game mods and tools by game, find requirements and download on Nexus Mods." />
+    <title>Game Mods by p1xel8ted</title>
+    <base href="/UltrawideFixes/" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="mods.css" />
+    <link rel="preload" as="script" href="mods.js" />
+    <script type="module">
+      try {
+        const response = await fetch("mods.html");
+        if (!response.ok) throw new Error("Mods HTTP " + response.status);
+        const page = new DOMParser().parseFromString(await response.text(), "text/html");
+        if (!page.getElementById("browse")) throw new Error("Missing mod library");
+        document.body.replaceWith(document.adoptNode(page.body));
+        const script = document.createElement("script");
+        script.src = "mods.js";
+        document.body.append(script);
+      } catch (error) {
+        console.error(error);
+        document.querySelector("h1").textContent = "The mod library couldn’t load";
+      }
+    </script>
+  </head>
+  <body>
+    <main class="wrap">
+      <h1>Game Mods</h1>
+      <p><a href="https://www.nexusmods.com/profile/p1xel8ted/mods">Browse all mods on Nexus Mods</a></p>
+    </main>
+  </body>
+</html>
