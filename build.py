@@ -1,5 +1,6 @@
 """Publish only the public site files and a verified collection snapshot."""
 import json
+import hubs
 from pathlib import Path
 import shutil
 import sys
@@ -38,21 +39,27 @@ def validate(data):
 
 def main():
     registry = fetch("/UltrawideFixes/project-registry.json")
-    validate(json.loads(registry))
+    data = json.loads(registry)
+    validate(data)
+    games = hubs.render(data, json.loads(fetch("/UltrawideFixes/mods.json")))
     if "--if-changed" in sys.argv:
         from urllib.error import HTTPError
         try:
-            if registry == fetch("/project-registry.json"):
-                print("Registry unchanged")
+            if (registry == fetch("/project-registry.json")
+                    and games["games/index.html"].encode() == fetch("/games/")):
+                print("Registry and games unchanged")
                 return
         except HTTPError as error:
             if error.code != 404:
                 raise
     OUT.mkdir(exist_ok=True)
     for name in ("CNAME", ".nojekyll", "index.html", "mods/index.html", "api/index.html",
-                 "llms.txt", "project-registry.schema.json", "openapi.json"):
+                 "games/search.js", "games/games.css", "llms.txt", "project-registry.schema.json", "openapi.json"):
         (OUT / name).parent.mkdir(exist_ok=True)
         shutil.copyfile(name, OUT / name)
+    for path, content in games.items():
+        (OUT / path).parent.mkdir(parents=True, exist_ok=True)
+        (OUT / path).write_bytes(content.encode())
     (OUT / "project-registry.json").write_bytes(registry)
 
 

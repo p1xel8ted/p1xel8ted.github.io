@@ -1,0 +1,59 @@
+.bar nav {color:var(--muted)}
+nav a[aria-current], .backlink, .feedback a, .parent, small a, form button {color:var(--sky)}
+.mast {position:relative;isolation:isolate;background:var(--raised);padding:38px 0}
+.mast img, .mast::after, .art img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mast img {z-index:-2;object-position:65% 40%}
+.mast::after {content:"";z-index:-1;background:linear-gradient(90deg,#090c16f5,#090c16ac 45%,#090c1626),linear-gradient(0deg,#0d1016ac,transparent)}
+h1 {font:normal clamp(44px,5vw,84px)/.98 Jersey,Space,sans-serif;color:#fff6da;text-shadow:0 .045em #eb654b,0 .08em #88234a,0 .115em #1d152b;max-width:800px;overflow-wrap:anywhere}
+.backlink {display:inline-block;margin-bottom:16px}
+.mast p {margin-top:18px;font-size:18px}
+form,.feedback,form label {display:flex;align-items:center;gap:16px}
+form {margin:28px 0;flex-wrap:wrap}
+form label {height:48px;border-radius:8px;background:white;color:#101820;padding:0 16px;flex:1;min-width:0;gap:10px}
+form input {flex:1;min-width:0;outline:none}
+form label:focus-within {outline:3px solid var(--sky);outline-offset:3px}
+form select {padding:0 12px;height:48px;border:1px solid var(--edge);border-radius:8px;background:var(--raised)}
+.feedback {justify-content:space-between;flex-wrap:wrap}
+.feedback:has(p:empty) {display:none}
+.feedback:not(:has(p:empty)) {margin-bottom:22px}
+#tiles {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,265px),1fr));gap:28px 22px;margin-bottom:32px}
+.tile {display:block;min-width:0}
+form input:focus-visible {outline:none}
+.tile small {display:block}
+.tile:focus-visible {border-radius:10px}
+.tile:hover {text-decoration:none}
+.art {position:relative;display:grid;place-items:center;text-align:center;aspect-ratio:460/215;border-radius:10px;overflow:hidden;background:var(--raised);font:32px/1 Jersey,sans-serif;color:var(--sky)}
+.tile:hover .art {outline:2px solid var(--sky)}
+.tile strong,.project {display:block;font:700 19px/1.25 Space,sans-serif}
+.tile strong {margin:12px 0 4px}
+small {color:var(--muted);font-size:14px}
+main section {margin:32px 0}
+h2 {font-size:24px}
+h2 span {color:var(--muted);font:16px DM;margin-left:6px}
+main ul {padding:0;margin:12px 0 0;list-style:none}
+main li {display:flex;justify-content:space-between;align-items:center;gap:24px;margin:0;padding:18px 0;border-top:1px solid var(--edge);overflow-wrap:anywhere}
+li p {max-width:76ch;margin-top:6px;color:#c1cbd9}
+li small {text-align:right;flex-shrink:0;max-width:32%}
+li small a {display:block;margin-top:4px}
+.parent {display:inline-block;font-size:14px;margin-bottom:4px}
+main a:not(.tile):hover, form button:hover {text-decoration:underline;text-underline-offset:4px}
+footer.wrap {margin-top:60px}
+@media(max-width:740px){
+  .bar {height:auto;flex-wrap:wrap;padding:12px 0;gap:12px}
+  .bar nav {margin:0;width:100%;height:auto;justify-content:space-between;gap:6px;font-size:14px}
+  .mast {padding:26px 0}
+  .mast p {font-size:16px}
+  form {gap:12px;margin:20px 0}
+  form label {flex-basis:100%;padding:0 10px;gap:6px}
+  form select {flex:1;height:42px}
+  main li {flex-direction:column;align-items:start;gap:8px}
+  li small {max-width:100%;text-align:left}
+  #tiles {grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}
+  .tile strong {font-size:16px}
+  .art {font-size:22px}
+}
+@media(max-width:480px){
+  #tiles {grid-template-columns:1fr}
+  .bar nav {font-size:13px}
+  .directory form input::placeholder {font-size:14px}
+}

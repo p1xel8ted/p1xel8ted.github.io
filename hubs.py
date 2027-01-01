@@ -1,0 +1,99 @@
+"""Render crawlable game pages and the shared search index from the validated registry."""
+from collections import defaultdict
+from html import escape
+from pathlib import Path
+import re
+from string import Template
+
+SITE = "https://www.p1xel8ted.dev"
+KINDS = {"fix": "Ultrawide fixes", "mod": "Game mods", "tool": "Tools"}
+
+
+def group_id(key, project):
+    if project.get("steam"):
+        return str(project["steam"])
+    if not project.get("game"):
+        return "tools"
+    if not re.fullmatch(r"fix:[A-Za-z0-9_-]+", key):
+        raise ValueError(f"Missing game mapping for {key}")
+    return key[4:]
+
+
+def counts(items):
+    labels = []
+    for kind, plural in KINDS.items():
+        count = sum(p["kind"] == kind for p in items)
+        if count:
+            single = {"fix": "ultrawide fix", "mod": "mod", "tool": "tool"}[kind]
+            labels.append(f"{count} {single if count == 1 else plural.lower()}")
+    return " · ".join(labels)
+
+
+def row(key, project, pages, summaries, group, title, directory):
+    kind = project["kind"]
+    sources = [pages[i] for i in project["pages"]]
+    name = "Ultrawide fix" if kind == "fix" else project["name"]
+    destination = sources[0]["url"].removeprefix(SITE) if sources else "https://github.com/" + project["repository"]
+    nexus = next((s for s in sources if "nexus" in s), None)
+    meta = [project.get("engine"), project.get("loader")]
+    if kind != "fix" and nexus and nexus.get("version"):
+        meta.append("v" + nexus["version"].lstrip("v"))
+    if project["status"] != "listed":
+        meta.append({"external": "External download", "retired": "Retired",
+                     "deprecated": "Deprecated"}[project["status"]])
+    if not sources:
+        meta.append("GitHub")
+    summary = summaries.get(key, "") if kind != "fix" else ""
+    keywords = [title, group, key, KINDS[kind], name, *meta, summary, *(s["name"] for s in sources)]
+    search = escape(" ".join(filter(None, keywords)))
+    link = f'<a class="project" href="{escape(destination)}">{escape(name)}</a>'
+    if directory:
+        link = f'<a class="parent" href="/games/{group}/">{escape(title)}</a>' + link
+    details = escape(" · ".join(filter(None, meta)))
+    if kind == "fix" and nexus:
+        details += f' <a href="{escape(nexus["url"].removeprefix(SITE))}">Nexus listing</a>'
+    text = f'<p>{escape(summary)}</p>' if summary and not directory else ""
+    return (f'<li data-kind="{kind}" data-search="{search}" data-id="{escape(key)}">'
+            f'<div>{link}{text}</div><small>{details}</small></li>')
+
+
+def render(registry, mods):
+    summaries = {f'mod:{m["domain"]}/{m["id"]}': m["summary"] for m in mods}
+    groups = defaultdict(list)
+    pages = registry["pages"]
+    for key, project in registry["projects"].items():
+        groups[group_id(key, project)].append((key, project))
+    template = Template(Path("games/template.html").read_text(encoding="utf8"))
+    cards, results, files = [], [], {}
+    names = {g: items[0][1].get("game") or "Standalone tools" for g, items in groups.items()}
+    for group in sorted(groups, key=lambda g: (-len(groups[g]), names[g].casefold())):
+        title = names[group]
+        items = sorted(groups[group], key=lambda item: item[1]["name"].casefold())
+        subtitle = counts([p for _, p in items])
+        cover = next((p["pages"][0] for _, p in items if p["kind"] == "fix"), "")
+        art = f'data-app="{group}" data-cover="{escape(cover)}"'
+        cards.append(f'<a class="tile" href="/games/{group}/" {art}>'
+                     f'<div class="art" aria-hidden="true">{escape(title)}</div>'
+                     f'<strong>{escape(title)}</strong><small>{subtitle}</small></a>')
+        sections = []
+        for kind, heading in KINDS.items():
+            rows = []
+            for key, p in items:
+                if p["kind"] == kind:
+                    args = (key, p, pages, summaries, group, title)
+                    rows.append(row(*args, False))
+                    results.append(row(*args, True))
+            if rows:
+                sections.append(f'<section><h2>{heading} <span>{len(rows)}</span></h2>'
+                                f'<ul>{"".join(rows)}</ul></section>')
+        path = f"games/{group}/"
+        files[path + "index.html"] = template.substitute(
+            title=escape(title), subtitle=subtitle, path=path, art=art,
+            back='<a class="backlink" href="/games/">← All games</a>',
+            content="".join(sections), mode="hub")
+    total = len(groups) - int("tools" in groups)
+    files["games/index.html"] = template.substitute(
+        title="All games", subtitle=f'{total} games · {len(results)} projects', path="games/",
+        art='data-app="599140" data-cover="GraveyardKeeper"', back="", mode="directory",
+        content=f'<div id="tiles">{"".join(cards)}</div><ul id="results" hidden>{"".join(results)}</ul>')
+    return files

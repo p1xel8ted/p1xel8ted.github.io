@@ -11,6 +11,7 @@
 
 ## Browsing
 
+- [Game hubs and unified search](https://www.p1xel8ted.dev/games/): Browse all projects by game. For Steam games use /games/{appId}/.
 - [The Ultra-Wide Collection](https://www.p1xel8ted.dev/): Game fixes and GitHub releases.
 - [Game Mods](https://www.p1xel8ted.dev/mods/): Nexus mods and tools.
 - [GitHub](https://github.com/p1xel8ted): Public source repositories.

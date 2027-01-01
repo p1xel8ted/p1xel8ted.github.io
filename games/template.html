@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>$title · p1xel8ted</title>
+  <meta name="description" content="$title — $subtitle by p1xel8ted">
+  <link rel="canonical" href="https://www.p1xel8ted.dev/$path">
+  <link rel="stylesheet" href="/UltrawideFixes/styles.css">
+  <link rel="stylesheet" href="/games/games.css">
+  <script defer src="/UltrawideFixes/games.js"></script>
+  <script defer src="/games/search.js"></script>
+</head>
+<body class="$mode">
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="/">
+          <svg viewBox="0 0 44 28" width="44" height="28" aria-hidden="true" fill="currentColor">
+            <path fill-rule="evenodd" d="M0 2h2V0h40v2h2v20h-2v2H2v-2H0zm3 1v18h38V3Z" />
+            <path d="M6 18v-3h3v-3h3V9h3v3h3v3h3v-3h3V9h3V6h3v3h3v3h3v3h2v3ZM13 26h18v2H13Z" />
+            <path fill="#fff" d="M7 6h3v3H7z" />
+          </svg>
+          p1xel8ted
+        </a>
+      <nav>
+        <a aria-current="page" href="/games/">All games</a>
+        <a href="/">Ultrawide fixes</a>
+        <a href="/mods/">Game Mods</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="mast" $art>
+      <div class="wrap">
+        $back
+        <h1>$title</h1>
+        <p>$subtitle</p>
+      </div>
+    </div>
+    <div class="wrap">
+      <form role="search" action="/games/">
+        <label>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="22" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="10.5" cy="10.5" r="7.5"/><path d="M16 16l5 5"/>
+          </svg>
+          <input name="q" type="search" placeholder="Search games, mods, fixes or tools" aria-label="Search games, fixes, mods and tools" aria-keyshortcuts="/" autocomplete="off">
+        </label>
+        <select name="kind" aria-label="Project type">
+          <option value="">All projects</option>
+          <option value="fix">Ultrawide fixes</option>
+          <option value="mod">Game mods</option>
+          <option value="tool">Tools</option>
+        </select>
+        <button type="reset" hidden>Clear</button>
+      </form>
+      <div class="feedback">
+        <p role="status"></p>
+        <a id="global" hidden>Search all games</a>
+      </div>
+      $content
+    </div>
+  </main>
+  <footer class="wrap"><a href="/api/">Project registry API</a></footer>
+</body>
+</html>

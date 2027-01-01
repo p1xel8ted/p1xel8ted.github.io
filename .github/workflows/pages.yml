@@ -24,6 +24,7 @@ jobs:
           persist-credentials: false
           ref: main
       - run: python3 -m pip install 'jsonschema[format-nongpl]==4.25.1'
+      - run: python3 -m unittest
       - id: build
         env:
           EVENT: ${{ github.event_name }}
