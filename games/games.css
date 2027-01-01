@@ -91,3 +91,5 @@ form select {flex:1 1 8rem;min-width:8rem}
   header .bar nav {display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin:0}
   header .bar nav a {justify-content:center;min-height:40px;white-space:normal}
 }
+
+.tools form[hidden] {display:none}

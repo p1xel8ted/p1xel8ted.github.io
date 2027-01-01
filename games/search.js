@@ -140,7 +140,7 @@ form.addEventListener("reset", event => {
   input.focus();
 });
 document.addEventListener("keydown", event => {
-  if (event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey && event.target !== input) {
+  if (!form.hidden && event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey && event.target !== input) {
     event.preventDefault();
     input.focus();
   }

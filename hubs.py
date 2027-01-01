@@ -8,6 +8,8 @@ from string import Template
 from urllib.parse import urlencode
 
 SITE = "https://www.p1xel8ted.dev"
+TOOL_PATHS = {"tool:BepInExPackager":"tools/bepinex-packager/",
+              "tool:SpecialKLocalUpdater":"tools/special-k-local-updater/"}
 KINDS = {"fix": "Ultrawide fixes", "mod": "Game mods", "tool": "Tools"}
 
 
@@ -68,6 +70,8 @@ def row(key, project, pages, summaries, group, title, dependants, directory):
     keywords = [title, group, key, KINDS[kind], name, *meta, summary, *(s["name"] for s in sources)]
     search = escape(" ".join(filter(None, keywords)))
     link = f'<a class="project" href="{escape(destination)}">{escape(name)}</a>'
+    if directory and key in TOOL_PATHS:
+        link = f'<a class="project" href="/{TOOL_PATHS[key]}">{escape(name)}</a>'
     if directory:
         link = f'<a class="parent" href="/games/{group}/">{escape(title)}</a>' + link
     details = escape(" · ".join(filter(None, meta)))
@@ -103,10 +107,10 @@ def row(key, project, pages, summaries, group, title, dependants, directory):
             f'<div>{link}{text}</div><small>{details}</small></li>')
 
 
-def render(registry, mods):
+def render(registry, mods, links=None):
     summaries = {f'mod:{m["domain"]}/{m["id"]}': m["summary"] for m in mods}
     groups = defaultdict(list)
-    pages = registry["pages"]
+    pages = {key:{**page, "url":(links or {}).get(key, page["url"])} for key,page in registry["pages"].items()}
     dependants = reverse_requirements(pages)
     for key, project in registry["projects"].items():
         groups[group_id(key, project)].append((key, project))
@@ -151,6 +155,20 @@ def render(registry, mods):
             section = extensions if project.get("loader") == "Vortex" else utilities
             section.append(row(key, project, pages, {**summaries, **tool_summary},
                                group, names[group], dependants, False))
+            if key in TOOL_PATHS:
+                path = TOOL_PATHS[key]
+                name, summary = escape(project["name"]), escape(tool_summary[key])
+                tags = (f'<meta property="og:title" content="{name}" />'
+                        f'<meta property="og:description" content="{summary}" />'
+                        f'<meta property="og:url" content="{SITE}/{path}" />'
+                        '<meta property="og:type" content="website" />'
+                        '<meta name="twitter:card" content="summary" />')
+                files[path+"index.html"] = template.substitute(
+                    title=name, subtitle=summary, path=path, art="", mode="tools", checklist=tags,
+                    back='<a class="backlink" href="/tools/">← Modding Tools</a>',
+                    content='<ul>'+section[-1]+'</ul>').replace(
+                        '<form role="search"', '<form hidden role="search"').replace(
+                        'aria-current="page" href="/games/"','href="/games/"')
     parts = []
     for heading, entries in [("Standalone tools", utilities), ("Vortex extensions", extensions)]:
         if entries:

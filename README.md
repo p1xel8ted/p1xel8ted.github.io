@@ -28,3 +28,11 @@ The collection remains the source of truth. Update the schema here when its form
 
 For a local build, install `jsonschema[format-nongpl]==4.25.1` in a Python environment
 and run `python build.py` from this directory. The result is in `_site/`.
+
+## Project links
+
+The build renders one entry page per public listing and a project link map.
+Game hubs and Copy link use the new URLs. Hash and query links still work.
+Keep existing entries in `paths.json` when names change. For new listings the
+build suggests a path from the title. Pin it in `paths.json` to keep the address
+stable through renames. Duplicate paths stop the build.

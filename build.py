@@ -1,6 +1,7 @@
 """Publish only the public site files and a verified collection snapshot."""
 import json
 import hubs
+import previews
 from pathlib import Path
 import shutil
 import sys
@@ -41,7 +42,10 @@ def main():
     registry = fetch("/UltrawideFixes/project-registry.json")
     data = json.loads(registry)
     validate(data)
-    games = hubs.render(data, json.loads(fetch("/UltrawideFixes/mods.json")))
+    mods = json.loads(fetch("/UltrawideFixes/mods.json"))
+    catalog = json.loads(fetch("/UltrawideFixes/games.js").decode().split("=", 1)[1].strip().rstrip(";"))
+    projects, links = previews.render(data["pages"], mods, catalog)
+    games = hubs.render(data, mods, links)
     if "--if-changed" in sys.argv:
         from urllib.error import HTTPError
         try:
@@ -57,7 +61,7 @@ def main():
                  "games/search.js", "games/games.css", "llms.txt", "project-registry.schema.json", "openapi.json"):
         (OUT / name).parent.mkdir(exist_ok=True)
         shutil.copyfile(name, OUT / name)
-    for path, content in games.items():
+    for path, content in (games | projects).items():
         (OUT / path).parent.mkdir(parents=True, exist_ok=True)
         (OUT / path).write_bytes(content.encode())
     (OUT / "project-registry.json").write_bytes(registry)
