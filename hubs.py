@@ -31,7 +31,26 @@ def counts(items):
     return " · ".join(labels)
 
 
-def row(key, project, pages, summaries, group, title, directory):
+def reverse_requirements(pages):
+    parents = defaultdict(set)
+    for key, page in pages.items():
+        for req in page.get("requirements", []):
+            if req.get("page") in pages:
+                parents[req["page"]].add(key)
+    result = {}
+    for key in list(parents):
+        seen = {key}
+        queue = [(key, [])]
+        for child, via in queue:
+            for parent in sorted(parents.get(child, ())):
+                if parent not in seen:
+                    queue.append((parent, via + [child]))
+                    seen.add(parent)
+        result[key] = [(pages[k], [pages[i]["name"] for i in via[:0:-1]]) for k, via in queue[1:]]
+    return result
+
+
+def row(key, project, pages, summaries, group, title, dependants, directory):
     kind = project["kind"]
     sources = [pages[i] for i in project["pages"]]
     name = "Ultrawide fix" if kind == "fix" else project["name"]
@@ -66,6 +85,18 @@ def row(key, project, pages, summaries, group, title, directory):
         label = "Nexus requirements" if kind == "fix" else "Requirements"
         text += (f'<details hidden data-title="{label}" '
                  f'data-requirements="{payload}"></details>')
+    if not directory:
+        for page in project["pages"]:
+            users = dependants.get(page)
+            if not users:
+                continue
+            noun = "mod" if len(users) == 1 else "mods"
+            text += f'<details data-used><summary>Required by {len(users)} {noun}</summary><ul>'
+            for other, via in sorted(users, key=lambda pair: pair[0]["name"].casefold()):
+                href = escape(other["url"].removeprefix(SITE))
+                label = escape(" ← ".join([other["name"], *via]))
+                text += f'<li><a href="{href}">{label}</a></li>'
+            text += '</ul></details>'
     facets = " ".join(f'data-{field}="{escape(project.get(field) or "")}"'
                       for field in ("engine", "loader", "status"))
     return (f'<li {facets} data-kind="{kind}" data-search="{search}" data-id="{escape(key)}">'
@@ -76,6 +107,7 @@ def render(registry, mods):
     summaries = {f'mod:{m["domain"]}/{m["id"]}': m["summary"] for m in mods}
     groups = defaultdict(list)
     pages = registry["pages"]
+    dependants = reverse_requirements(pages)
     for key, project in registry["projects"].items():
         groups[group_id(key, project)].append((key, project))
     template = Template(Path("games/template.html").read_text(encoding="utf8"))
@@ -95,7 +127,7 @@ def render(registry, mods):
             rows = []
             for key, p in items:
                 if p["kind"] == kind:
-                    args = (key, p, pages, summaries, group, title)
+                    args = (key, p, pages, summaries, group, title, dependants)
                     rows.append(row(*args, False))
                     results.append(row(*args, True))
             if rows:

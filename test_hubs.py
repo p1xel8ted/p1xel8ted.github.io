@@ -1,6 +1,6 @@
 import unittest
 
-from hubs import render
+from hubs import render, reverse_requirements
 
 
 class HubTests(unittest.TestCase):
@@ -39,6 +39,12 @@ class HubTests(unittest.TestCase):
         self.assertNotIn("data-requirements=", index)
         self.assertNotIn('<img src="bad">', hub)
         self.assertIn("&lt;img", hub)
+
+    def test_reverse_dependencies(self):
+        pages = {k:dict(name=k, requirements=[dict(page=i) for i in ids])
+                 for k, ids in {"A":["C"], "B":["A"], "C":["B"], "D":["A","B"]}.items()}
+        self.assertEqual([(p["name"], via) for p, via in reverse_requirements(pages)["A"]],
+                         [("B", []), ("D", []), ("C", ["B"])])
 
     def test_non_steam_fix(self):
         project = dict(kind="fix", name="Game", game="Game", status="listed", pages=["Game"])

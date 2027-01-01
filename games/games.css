@@ -32,14 +32,14 @@ h2 {font-size:1.5rem}
 h2 span {color:var(--muted);font:1rem DM;margin-left:6px}
 main ul {padding:0;margin:12px 0 0;list-style:none}
 main li {display:flex;justify-content:space-between;align-items:center;gap:24px;margin:0;padding:18px 0;border-top:1px solid var(--edge);overflow-wrap:anywhere}
-main li:has([data-requirements]) {align-items:flex-start}
+main li:has(:is([data-requirements],[data-used])) {align-items:flex-start}
 main li > div {min-width:0}
-main li [data-requirements] {margin-top:10px;font-size:0.9375rem}
-[data-requirements] summary {color:var(--sky);cursor:pointer;font-weight:500}
-[data-requirements] ul {margin:8px 0 0;padding-left:20px;list-style:disc;gap:6px}
-[data-requirements] li {display:list-item;padding:0;border:none}
-[data-requirements] a {display:inline;color:var(--sky)}
-main li [data-requirements][open] {max-width:560px;padding-bottom:8px}
+main li :is([data-requirements],[data-used]) {margin-top:10px;font-size:0.9375rem}
+:is([data-requirements],[data-used]) summary {color:var(--sky);cursor:pointer;font-weight:500}
+:is([data-requirements],[data-used]) ul {margin:8px 0 0;padding-left:20px;list-style:disc;gap:6px}
+:is([data-requirements],[data-used]) li {display:list-item;padding:0;border:none}
+:is([data-requirements],[data-used]) a {display:inline;color:var(--sky)}
+main li :is([data-requirements],[data-used])[open] {max-width:560px;padding-bottom:8px}
 li p {max-width:76ch;margin-top:6px;color:#c1cbd9}
 li small {text-align:right;flex-shrink:0;max-width:32%}
 li small a {display:block;margin-top:4px}
@@ -76,3 +76,5 @@ form select {flex:1 1 8rem;min-width:8rem}
 @media(max-width:400px) {
   form select {flex-basis:100%}
 }
+
+[data-used] ul {max-height:16rem;overflow:auto;padding-block:4px}
