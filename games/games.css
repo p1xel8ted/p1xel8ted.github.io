@@ -32,6 +32,10 @@ h2 {font-size:24px}
 h2 span {color:var(--muted);font:16px DM;margin-left:6px}
 main ul {padding:0;margin:12px 0 0;list-style:none}
 main li {display:flex;justify-content:space-between;align-items:center;gap:24px;margin:0;padding:18px 0;border-top:1px solid var(--edge);overflow-wrap:anywhere}
+main li:has(.checklist) {align-items:flex-start}
+main li > div {min-width:0}
+main li .checklist {margin-top:6px}
+main li .checklist[open] {max-width:560px;padding-bottom:8px}
 li p {max-width:76ch;margin-top:6px;color:#c1cbd9}
 li small {text-align:right;flex-shrink:0;max-width:32%}
 li small a {display:block;margin-top:4px}

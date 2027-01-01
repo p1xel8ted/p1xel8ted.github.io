@@ -16,7 +16,8 @@ class HubTests(unittest.TestCase):
             },
             "pages": {
                 "Game": dict(name="A & B", url="https://www.p1xel8ted.dev/#game/Game"),
-                "mod:game/1": dict(name="Fix", nexus="url", url="/mods/?mod=game%2F1"),
+                "mod:game/1": dict(name="Fix", nexus="url", url="/mods/?mod=game%2F1",
+                                   requirements=[dict(name="Loader", notes="Only for F1")]),
                 "mod:game/2": dict(name="More", nexus="url", url="/mods/?mod=game%2F2"),
             }
         }
@@ -30,6 +31,10 @@ class HubTests(unittest.TestCase):
         self.assertIn("A &amp; B", hub)
         self.assertIn('href="/#game/Game"', hub)
         self.assertIn('href="/mods/?mod=game%2F1"', hub)
+        self.assertEqual(hub.count("data-requirements="), 1)
+        self.assertIn('data-title="Nexus requirements" data-domain="game"', hub)
+        self.assertIn("Only for F1", hub)
+        self.assertNotIn("data-requirements=", index)
         self.assertNotIn('<img src="bad">', hub)
         self.assertIn("&lt;img", hub)
 
