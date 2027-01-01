@@ -20,6 +20,42 @@ const rows = [...document.querySelectorAll("[data-search]")].map(element => ({
   element, text: normalize(element.dataset.search)
 }));
 const cards = [...document.querySelectorAll(".tile")];
+const picker = document.getElementById("libraryFiles");
+const localResult = document.getElementById("localResult");
+let owned = null, selection = 0;
+if (tiles && picker) {
+  document.getElementById("owned").hidden = false;
+  picker.addEventListener("change", async () => {
+    const revision = ++selection;
+    const files = [...picker.files];
+    picker.value = "";
+    if (!files.length) return;
+    const ids = new Set();
+    try {
+      if (files.length === 1 && /\.json$/i.test(files[0].name) && files[0].size <= 10_000_000) {
+        const data = JSON.parse(await files[0].text());
+        const games = data?.response?.games ?? data?.games ?? data;
+        if (Array.isArray(games)) for (const game of games) {
+          const id = game?.appid ?? game;
+          if (["number","string"].includes(typeof id) && /^[1-9]\d{0,9}$/.test(id)) ids.add(String(id));
+        }
+      } else for (const file of files) {
+        const match = /^appmanifest_([1-9]\d{0,9})\.acf$/i.exec(file.name);
+        if (match) ids.add(match[1]);
+      }
+    } catch { ids.clear(); }
+    if (revision !== selection) return;
+    if (!ids.size) {
+      localResult.textContent = "No Steam IDs found. Check the selected files.";
+      return;
+    }
+    owned = ids;
+    input.value = "";
+    for (const control of filters) control.value = "";
+    localResult.replaceChildren();
+    filter();
+  });
+}
 
 const filters = [...form.querySelectorAll("select")];
 const statuses = {listed:"Listed", deprecated:"Deprecated", retired:"Retired", external:"External download"};
@@ -85,22 +121,29 @@ function filter() {
     if (c.hidden) c.value = "";
   }
   const selected = filters.filter(c => c.value);
-  const active = Boolean(query || selected.length);
-  const showRequests = tiles && active && selected.every(c => c === kind && c.value === "request");
+  const active = Boolean(owned || query || selected.length);
+  if (tiles) {
+    kind.querySelector('[value="request"]').disabled = Boolean(owned);
+    for (const option of form.elements.status.options) {
+      option.disabled = Boolean(owned && ["deprecated","retired"].includes(option.value));
+    }
+  }
+  const showRequests = tiles && !owned && active && selected.every(c => c === kind && c.value === "request");
   if (showRequests && !requested) includeRequests();
   const warning = document.getElementById("requestWarning");
   if (warning) warning.hidden = !showRequests;
   const search = new URLSearchParams();
   if (query) search.set("q", query);
   for (const control of selected) search.set(control.name,control.value);
-  const suffix = active ? "?" + search : "";
+  const suffix = search.size ? "?" + search : "";
   if (location.search !== suffix) history.replaceState(null, "", location.pathname + suffix);
   reset.hidden = !active;
   globalLink.hidden = Boolean(tiles) || !active;
   globalLink.href = "/games/" + suffix;
   let count = 0;
   for (const {element, text} of rows) {
-    const matches = selected.every(c => element.dataset[c.name] === c.value) &&
+    const matches = (!owned || (owned.has(element.dataset.steam) && ["listed","external"].includes(element.dataset.status))) &&
+      selected.every(c => element.dataset[c.name] === c.value) &&
       (!query || (terms.length && terms.every(term => text.includes(term) || normalize(element.textContent).includes(term))));
     element.hidden = !matches;
     if (matches) count++;
@@ -110,7 +153,7 @@ function filter() {
     let shown = 0;
     for (const card of cards) {
       const title = normalize(card.querySelector("strong").textContent) + card.dataset.app.toLowerCase();
-      card.hidden = active && (selected.length || !terms.length || !terms.every(t => title.includes(t)));
+      card.hidden = Boolean(owned) || active && (selected.length || !terms.length || !terms.every(t => title.includes(t)));
       if (!card.hidden) shown++;
     }
     tiles.hidden = !shown;
@@ -123,10 +166,10 @@ function filter() {
   statusLine.replaceChildren();
   if (active && count) {
     const label = document.createElement("span");
-    label.textContent = kind.value === "request" ? "Requests" : "Search results";
+    label.textContent = owned ? "For my Steam games" : kind.value === "request" ? "Requests" : "Search results";
     statusLine.append(label, " · " + count);
   } else if (active) {
-    statusLine.textContent = kind.value === "request" ? "No matching requests." :
+    statusLine.textContent = owned ? "No matching projects for these Steam games." : kind.value === "request" ? "No matching requests." :
       "No matching projects. Try another name or clear the filters.";
   }
 }
@@ -134,6 +177,9 @@ form.addEventListener("input", filter);
 form.addEventListener("submit", event => { event.preventDefault(); filter(); });
 form.addEventListener("reset", event => {
   event.preventDefault();
+  selection++;
+  owned = null;
+  if (localResult) localResult.replaceChildren();
   input.value = "";
   for (const control of filters) control.value = "";
   filter();

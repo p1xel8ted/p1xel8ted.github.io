@@ -36,3 +36,15 @@ Game hubs and Copy link use the new URLs. Hash and query links still work.
 Keep existing entries in `paths.json` when names change. For new listings the
 build suggests a path from the title. Pin it in `paths.json` to keep the address
 stable through renames. Duplicate paths stop the build.
+
+### Steam library matching
+
+On All Games, expand **Find projects for my Steam games**. In a Steam library's
+`steamapps` folder, select one or more `appmanifest_*.acf` files. The browser
+matches their filenames to Steam app IDs. For games you own but haven't installed,
+choose a JSON export with a list of app IDs, a `games` array of objects with
+`appid`, or a Steam `response.games` array. JSON files can be up to 10 MB.
+
+Matches include listed projects and external downloads. The selection stays in
+page memory and clears on reload or **Clear**. Save or follow individual matches
+to keep them in your account.

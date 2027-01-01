@@ -103,7 +103,7 @@ def row(key, project, pages, summaries, group, title, dependants, directory):
             text += '</ul></details>'
     facets = " ".join(f'data-{field}="{escape(project.get(field) or "")}"'
                       for field in ("engine", "loader", "status"))
-    return (f'<li {facets} data-kind="{kind}" data-search="{search}" data-id="{escape(key)}">'
+    return (f'<li {facets} data-steam="{escape(str(project.get("steam") or ""))}" data-kind="{kind}" data-search="{search}" data-id="{escape(key)}">'
             f'<div>{link}{text}</div><small>{details}</small></li>')
 
 

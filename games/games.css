@@ -13,6 +13,11 @@ form label {height:48px;border-radius:8px;background:white;color:#101820;padding
 form input {flex:1;min-width:0;outline:none}
 form label:focus-within {outline:3px solid var(--sky);outline-offset:3px}
 form select {max-width:100%;min-width:0;padding:0 12px;height:48px;border:1px solid var(--edge);border-radius:8px;background:var(--raised)}
+#owned {margin:-8px 0 24px}
+#owned summary {cursor:pointer;color:var(--sky);padding:10px 0;width:fit-content;max-width:100%;margin-bottom:8px}
+#owned p {color:var(--muted);max-width:66ch}
+#owned input {display:block;max-width:100%;margin:12px 0;font-size:0}
+#owned input::file-selector-button {font-family:inherit;font-size:1rem;line-height:1.5;border:1px solid var(--edge);background:var(--raised);color:var(--sky);padding:10px 14px;border-radius:8px;cursor:pointer;margin-right:12px}
 .feedback {justify-content:space-between;flex-wrap:wrap}
 .feedback:has(p:empty) {display:none}
 .feedback:not(:has(p:empty)) {margin-bottom:22px}

@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="/games/games.css?discovery=3">
   <script defer src="/UltrawideFixes/games.js"></script>
   <script defer src="/UltrawideFixes/preferences.js"></script>
-  <script defer src="/games/search.js?discovery=3"></script>
+  <script defer src="/games/search.js?discovery=4"></script>
   $checklist
 </head>
 <body class="$mode">
@@ -62,6 +62,12 @@
         <select name="status" aria-label="Project status"><option value="">All statuses</option></select>
         <button type="reset" hidden>Clear</button>
       </form>
+      <details id="owned" hidden>
+        <summary>Find projects for my Steam games</summary>
+        <p id="localHelp">Select appmanifest_*.acf files in steamapps or a Steam library JSON file. Files stay on this device.</p>
+        <input type="file" multiple accept=".acf,.json" aria-label="Steam library" aria-describedby="localHelp" id="libraryFiles">
+        <p id="localResult" role="status"></p>
+      </details>
       <div class="feedback">
         <p role="status"></p>
         <a id="global" hidden>Search all games</a>
