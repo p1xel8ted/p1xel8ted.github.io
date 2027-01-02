@@ -1,4 +1,5 @@
 """Publish only the public site files and a verified collection snapshot."""
+import hashlib
 import json
 import hubs
 import previews
@@ -45,26 +46,31 @@ def main():
     mods = json.loads(fetch("/UltrawideFixes/mods.json"))
     catalog = json.loads(fetch("/UltrawideFixes/games.js").decode().split("=", 1)[1].strip().rstrip(";"))
     projects, links = previews.render(data["pages"], mods, catalog)
-    games = hubs.render(data, mods, links)
+    pages = hubs.render(data, mods, links) | projects
+    # Artwork and listing metadata can change independently of the registry.
+    hashes = {path: hashlib.sha256(content.encode()).hexdigest() for path, content in pages.items()}
+    hashes["project-registry.json"] = hashlib.sha256(registry).hexdigest()
+    digest = hashlib.sha256(json.dumps(hashes, sort_keys=True).encode()).hexdigest().encode()
     if "--if-changed" in sys.argv:
         from urllib.error import HTTPError
         try:
-            if (registry == fetch("/project-registry.json")
-                    and games["games/index.html"].encode() == fetch("/games/")):
-                print("Registry and games unchanged")
+            if digest == fetch("/generated.sha256"):
+                print("Registry and generated pages unchanged")
                 return
         except HTTPError as error:
             if error.code != 404:
                 raise
+            error.close()
     OUT.mkdir(exist_ok=True)
     for name in ("CNAME", ".nojekyll", "index.html", "mods/index.html", "api/index.html",
                  "games/search.js", "games/games.css", "llms.txt", "project-registry.schema.json", "openapi.json"):
         (OUT / name).parent.mkdir(exist_ok=True)
         shutil.copyfile(name, OUT / name)
-    for path, content in (games | projects).items():
+    for path, content in pages.items():
         (OUT / path).parent.mkdir(parents=True, exist_ok=True)
         (OUT / path).write_bytes(content.encode())
     (OUT / "project-registry.json").write_bytes(registry)
+    (OUT / "generated.sha256").write_bytes(digest)
 
 
 if __name__ == "__main__":

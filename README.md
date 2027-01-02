@@ -23,7 +23,7 @@ Use `?q=moonlighter&kind=fix` to link to a filtered view. The optional kind is
 [API guide](https://www.p1xel8ted.dev/api/) · [Registry](https://www.p1xel8ted.dev/project-registry.json) · [JSON Schema](https://www.p1xel8ted.dev/project-registry.schema.json) · [OpenAPI](https://www.p1xel8ted.dev/openapi.json) · [llms.txt](https://www.p1xel8ted.dev/llms.txt)
 
 GitHub Pages publishes the files selected in `build.py` on pushes to main or manual runs.
-The hourly workflow publishes when the registry or game directory changes. Schema or relationship errors stop the build before deployment.
+The hourly workflow compares `generated.sha256` with a digest of the registry, hubs, project links and preview pages. It publishes when the digest changes or is missing. Schema or relationship errors stop the build before deployment.
 The collection remains the source of truth. Update the schema here when its format changes.
 
 For a local build, install `jsonschema[format-nongpl]==4.25.1` in a Python environment
